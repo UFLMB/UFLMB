@@ -8231,3 +8231,9 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
   font-weight: 900 !important;
   letter-spacing: .15px;
 }
+
+/* Keep MAX OVR badge text the same light blue in both light and dark themes. */
+.profile-meta > .profile-max-rating .profile-max-rating-label,
+.profile-meta > .profile-max-rating .profile-max-rating-value {
+  color: #93c5fd !important;
+}
