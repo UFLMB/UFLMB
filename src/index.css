@@ -8212,3 +8212,11 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
 .profile-max-rating{color:inherit}
 .profile-max-rating .profile-max-rating-value{color:#93c5fd;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(96,165,250,.16)}
 :root[data-ui-theme="light"] .profile-max-rating .profile-max-rating-value{color:#2563eb;text-shadow:none}
+
+
+/* Match the MAX OVR badge typeface to the regular OVR badge in the detailed profile. */
+.profile-meta > .profile-max-rating,
+.profile-meta > .profile-max-rating .profile-max-rating-label,
+.profile-meta > .profile-max-rating .profile-max-rating-value {
+  font-family: inherit;
+}
