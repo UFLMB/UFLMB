@@ -8237,3 +8237,15 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
 .profile-meta > .profile-max-rating .profile-max-rating-value {
   color: #93c5fd !important;
 }
+
+
+/* Keep the OVR corner stack borderless and transparent in both themes. */
+.player-image > .ovr-badge,
+:root[data-ui-theme="light"] .player-image > .ovr-badge,
+:root[data-ui-theme="dark"] .player-image > .ovr-badge {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
