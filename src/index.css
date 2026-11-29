@@ -8197,3 +8197,15 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
 /* Soft blue MAX label in the detailed player profile; tuned for both themes. */
 .profile-max-rating .profile-max-rating-label{color:#93c5fd;font-size:9px;font-weight:800;letter-spacing:.65px;line-height:1;text-shadow:0 0 7px rgba(96,165,250,.18)}
 :root[data-ui-theme="light"] .profile-max-rating .profile-max-rating-label{color:#2563eb;text-shadow:none}
+
+
+/* Detailed profile ratings: color the numeric OVR, keep MAX clean of decorative glyphs. */
+.profile-meta > .profile-ovr .profile-ovr-prefix{color:var(--muted,#9299a8);font-size:.78em;letter-spacing:.35px}
+.profile-meta > .profile-ovr .profile-ovr-value{color:#93c5fd;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(96,165,250,.16)}
+:root[data-ui-theme="light"] .profile-meta > .profile-ovr .profile-ovr-value{color:#2563eb;text-shadow:none}
+.profile-max-rating{padding-left:10px}
+.profile-max-rating::before{content:none!important;display:none!important}
+.profile-max-rating .profile-max-rating-label{color:#93c5fd}
+.profile-max-rating{color:#bfdbfe}
+:root[data-ui-theme="light"] .profile-max-rating{color:#2563eb}
+.max-rating-corner::after{content:none!important;display:none!important}
