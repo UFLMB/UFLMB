@@ -299,8 +299,26 @@ const loadCards = (): PlayerCard[] => {
     }
   } catch { /* keep the bundled source dataset available */ }
   // Seed every browser with the source CSV while preserving local edits and demo fixtures.
+  // Saved cards from older app versions may not contain newly added source fields (e.g. maxRating).
+  // Keep the bundled source value as a fallback when a saved record omits that field.
   const merged = new Map(starterCards.map(card => [card.id, card]))
-  for (const card of savedCards) merged.set(card.id, card)
+  for (const card of savedCards) {
+    const starter = merged.get(card.id)
+    if (!starter) {
+      merged.set(card.id, card)
+      continue
+    }
+    merged.set(card.id, {
+      ...starter,
+      ...card,
+      maxRating: card.maxRating ?? starter.maxRating,
+      sourceData: {
+        ...starter.sourceData,
+        ...card.sourceData,
+        max_rating: card.sourceData?.max_rating || starter.sourceData?.max_rating || '',
+      },
+    })
+  }
   return Array.from(merged.values())
 }
 const saveCards = (next: PlayerCard[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
