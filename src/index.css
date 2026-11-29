@@ -8192,3 +8192,8 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
   .max-rating-corner strong{font-size:13px}
   .profile-max-rating{min-height:27px;padding-left:21px;padding-right:8px;font-size:11px}
 }
+
+
+/* Soft blue MAX label in the detailed player profile; tuned for both themes. */
+.profile-max-rating .profile-max-rating-label{color:#93c5fd;font-size:9px;font-weight:800;letter-spacing:.65px;line-height:1;text-shadow:0 0 7px rgba(96,165,250,.18)}
+:root[data-ui-theme="light"] .profile-max-rating .profile-max-rating-label{color:#2563eb;text-shadow:none}
