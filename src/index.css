@@ -8223,3 +8223,7 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
 
 /* Add clear separation between MAX and its numeric value (e.g. MAX 99). */
 .profile-meta > .profile-max-rating { gap: 4px; }
+
+
+/* Emphasize the MAX label while preserving the MAX OVR value styling. */
+.profile-meta > .profile-max-rating .profile-max-rating-label { font-weight: 900; }
