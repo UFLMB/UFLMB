@@ -876,8 +876,30 @@ export default function App() {
           sourceStatus: row.source_status || 'imported-unverified',
           sourceUrl: row.source_url, verifiedAt: row.verified_at,
         }))
-        const ids = new Set(remoteCards.map(card => card.id))
-        setAllCards(current => [...remoteCards, ...current.filter(card => card.id.startsWith('uflmb-demo-') || !ids.has(card.id))])
+        // Keep MAX rating from the bundled/local card when the shared row omits it.
+        // Remote source_data may also contain the original max_rating field.
+        setAllCards(current => {
+          const existingById = new Map(current.map(card => [card.id, card]))
+          const mergedRemote = remoteCards.map(remoteCard => {
+            const existing = existingById.get(remoteCard.id)
+            const sourceData = {
+              ...(existing?.sourceData ?? {}),
+              ...(remoteCard.sourceData ?? {}),
+            }
+            const sourceMaxRating = sourceData.max_rating
+            const maxRating = remoteCard.maxRating
+              ?? existing?.maxRating
+              ?? (sourceMaxRating != null && Number.isFinite(Number(sourceMaxRating)) ? Number(sourceMaxRating) : undefined)
+            return {
+              ...existing,
+              ...remoteCard,
+              ...(maxRating != null ? { maxRating } : {}),
+              ...(Object.keys(sourceData).length ? { sourceData } : {}),
+            }
+          })
+          const ids = new Set(mergedRemote.map(card => card.id))
+          return [...mergedRemote, ...current.filter(card => card.id.startsWith('uflmb-demo-') || !ids.has(card.id))]
+        })
         
       }
 
