@@ -8225,5 +8225,9 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
 .profile-meta > .profile-max-rating { gap: 4px; }
 
 
-/* Emphasize the MAX label while preserving the MAX OVR value styling. */
-.profile-meta > .profile-max-rating .profile-max-rating-label { font-weight: 900; }
+/* Match MAX label weight and size to the MAX OVR numeric value (e.g. 99). */
+.profile-meta > .profile-max-rating .profile-max-rating-label {
+  font-size: inherit;
+  font-weight: 900 !important;
+  letter-spacing: .15px;
+}
