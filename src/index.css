@@ -8138,7 +8138,7 @@ input::placeholder,textarea::placeholder{color:#737c8b;opacity:1}
 /* Maximum rating: discreet blue corner value on card art and beside profile OVR. */
 .player-image{position:relative}
 .max-rating-corner{position:absolute;z-index:3;top:10px;left:10px;display:inline-flex;align-items:baseline;gap:4px;padding:5px 7px;border:1px solid rgba(96,165,250,.32);border-radius:7px;background:linear-gradient(135deg,rgba(8,20,40,.88),rgba(15,35,65,.72));box-shadow:0 3px 12px rgba(37,99,235,.12),inset 0 1px 0 rgba(191,219,254,.09);color:#bfdbfe;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);font-family:'DM Mono',monospace;line-height:1}
-.max-rating-corner span{font-size:7px;font-weight:700;letter-spacing:.7px;opacity:.76}
+
 .max-rating-corner strong{font-size:14px;font-weight:800;letter-spacing:-.3px;text-shadow:0 0 9px rgba(96,165,250,.28)}
 .profile-max-rating{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 8px;border:1px solid rgba(96,165,250,.32);border-radius:8px;background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(59,130,246,.06));color:#93c5fd;font:800 13px/1 'DM Mono',monospace;box-shadow:inset 0 1px 0 rgba(191,219,254,.08)}
 :root[data-ui-theme="light"] .max-rating-corner{background:rgba(15,35,65,.9);color:#bfdbfe}
