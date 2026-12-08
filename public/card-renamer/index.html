@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090e16">
-<title>UFLMB Card Renamer 0.2.0</title>
+<title>UFLMB Card Renamer 0.2.1</title>
 <style>
 :root{color-scheme:dark;--bg:#090e16;--surface:#111a26;--surface2:#0c141f;--line:#263648;--muted:#91a2b5;--text:#f2f6fb;--lime:#b6f36b;--lime2:#d4ff9a;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1b2b35 0%,#090e16 58%);color:var(--text);font:15px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -19,15 +19,15 @@ label.field{display:block;font-size:11px;font-weight:800;color:#aab8c7;letter-sp
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">UFLMB <span>TOOLS</span></div><div class="version">CARD RENAMER · 0.2.0</div></header>
-<section class="hero"><div class="eyebrow">BATCH PLAYER CARD UTILITY</div><h1>Card <span style="color:var(--lime)">Renamer.</span></h1><p class="intro">Akár 100 játékoskártya kötegelt felismerése és átnevezése. Egy közös saját kód, minden képhez külön név, OVR és pozíció.</p></section>
+<header class="top"><div class="brand">UFLMB <span>TOOLS</span></div><div class="version">CARD RENAMER · 0.2.1</div></header>
+<section class="hero"><div class="eyebrow">BATCH PLAYER CARD UTILITY</div><h1>Card <span style="color:var(--lime)">Renamer.</span></h1><p class="intro">Akár 200 játékoskártya kötegelt felismerése és átnevezése. Egy közös saját kód, minden képhez külön név, OVR és pozíció.</p></section>
 <section class="panel">
-<div class="panel-head"><div class="step">01</div><div><h2>Képek kiválasztása</h2><div class="sub">Jelölj ki egyszerre akár 100 képet, vagy húzd be őket ide.</div></div></div>
+<div class="panel-head"><div class="step">01</div><div><h2>Képek kiválasztása</h2><div class="sub">Jelölj ki egyszerre akár 200 képet, vagy húzd be őket ide.</div></div></div>
 <div class="controls">
-<div class="drop" id="drop"><div class="upload-icon">↑</div><strong>Húzd ide a kártyaképeket</strong><div class="sub">JPG, PNG, WEBP · maximum 100 kép</div><label class="pick" for="files">KÉPEK KIVÁLASZTÁSA</label><input id="files" type="file" accept="image/*" multiple></div>
+<div class="drop" id="drop"><div class="upload-icon">↑</div><strong>Húzd ide a kártyaképeket</strong><div class="sub">JPG, PNG, WEBP · maximum 200 kép</div><label class="pick" for="files">KÉPEK KIVÁLASZTÁSA</label><input id="files" type="file" accept="image/*" multiple></div>
 <div class="codebox"><label class="field" for="code">KÖZÖS SAJÁT KÓD</label><input id="code" type="text" placeholder="pl. ot" maxlength="20"><p class="note">Ezt a kódot minden kép fájlnevének elejére beillesztjük.</p><div class="status" id="count">Még nincs kiválasztott kép.</div></div>
 </div>
-<div class="toolbar"><div class="actions"><button id="process" disabled>ÖSSZES KÉP FELISMERÉSE</button><button id="clear" class="secondary" disabled>LISTA TÖRLÉSE</button></div><span class="sub" id="summary">0 / 100 kép</span></div>
+<div class="toolbar"><div class="actions"><button id="process" disabled>ÖSSZES KÉP FELISMERÉSE</button><button id="clear" class="secondary" disabled>LISTA TÖRLÉSE</button></div><span class="sub" id="summary">0 / 200 kép</span></div>
 <div class="progress"><div class="bar" id="bar"></div></div><div class="status" id="status">A képek feldolgozása sorban történik. A képek nem kerülnek feltöltésre saját szerverre.</div>
 </section>
 <section class="panel" id="resultPanel" hidden>
@@ -36,7 +36,7 @@ label.field{display:block;font-size:11px;font-weight:800;color:#aab8c7;letter-sp
 <div class="toolbar"><div class="sub" id="ready">0 kép kész</div><button id="download" class="primary" disabled>ÖSSZES KÉP LETÖLTÉSE ZIP-BEN ↓</button></div>
 <p class="note">A fájlnév formátuma: saját_kód.játékosnév.OVR.pozíció.kiterjesztés. A névben a szóközök és pontok aláhúzássá alakulnak. Az eredeti képfájlok változatlanok maradnak.</p>
 </section>
-<footer class="footer"><span>UFLMB CARD RENAMER · 0.2.0</span><span>Windows és Android · Böngészőből használható</span></footer>
+<footer class="footer"><span>UFLMB CARD RENAMER · 0.2.1</span><span>Windows és Android · Böngészőből használható</span></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -51,7 +51,7 @@ function updateReady(){const valid=items.filter(x=>makeName(x)).length;$('ready'
 function renderNames(){for(const it of items){const el=document.querySelector('[data-filename="'+it.id+'"]');if(el)el.textContent=makeName(it)||'Hiányzó adat vagy közös kód';}updateReady()}
 function parseOCR(t){const lines=t.split(/\n+/).map(x=>x.trim()).filter(Boolean);const positions=['GK','CB','LB','RB','LWB','RWB','CDM','CM','CAM','LM','RM','LW','RW','CF','ST'];const pos=lines.map(x=>x.toUpperCase()).find(x=>positions.some(p=>new RegExp('^'+p+'(?:\\s|$)').test(x)));const foundPos=pos?positions.find(p=>new RegExp('^'+p+'(?:\\s|$)').test(pos)):'';const nums=[...t.matchAll(/\b([4-9]\d)\b/g)].map(x=>x[1]);const candidates=lines.filter(x=>/[A-Za-zÀ-ž]/.test(x)&&!/^([A-Z]{1,3}|\d{1,3})$/.test(x)&&x.length>2);const name=candidates.sort((a,b)=>b.length-a.length)[0]||'';return{name:name.replace(/[^A-Za-zÀ-ž .'-]/g,'').trim(),ovr:nums[0]||'',pos:foundPos}}
 function render(){const root=$('results');root.innerHTML='';for(const it of items){const card=document.createElement('article');card.className='item'+(it.error?' error':'');card.innerHTML='<img class="thumb" alt=""><div class="item-main"><div class="item-top"><div class="item-title"></div><div class="item-status"></div></div><div class="item-fields"><label>JÁTÉKOS NEVE<input type="text" data-field="name"></label><label>OVR<input type="text" inputmode="numeric" maxlength="3" data-field="ovr"></label><label>POZÍCIÓ<input type="text" maxlength="5" data-field="pos"></label></div><div class="filename"></div></div>';card.querySelector('img').src=it.url;card.querySelector('.item-title').textContent=it.file.name;card.querySelector('.item-status').textContent=it.state;card.querySelectorAll('input').forEach(inp=>{const key=inp.dataset.field;inp.value=it[key]||'';inp.addEventListener('input',()=>{it[key]=inp.value;card.querySelector('.filename').textContent=makeName(it)||'Hiányzó adat vagy közös kód';updateReady()})});card.querySelector('.filename').dataset.filename=it.id;card.querySelector('.filename').textContent=makeName(it)||'Hiányzó adat vagy közös kód';root.appendChild(card)}$('resultPanel').hidden=!items.length;updateReady()}
-function addFiles(list){const files=[...list].filter(f=>f.type.startsWith('image/'));if(!files.length)return;const room=100-items.length;if(room<=0){$('status').textContent='Elérted a 100 képes maximumot.';return}const chosen=files.slice(0,room);for(const file of chosen)items.push({id:Math.random().toString(36).slice(2),file,url:URL.createObjectURL(file),name:'',ovr:'',pos:'',state:'Várakozik',error:false});if(files.length>room)$('status').textContent='Csak '+room+' további képet adtunk hozzá, mert a maximum 100.';else $('status').textContent='Képek hozzáadva. Indítsd el a kötegelt felismerést.';render();refresh()}
+function addFiles(list){const files=[...list].filter(f=>f.type.startsWith('image/'));if(!files.length)return;const room=200-items.length;if(room<=0){$('status').textContent='Elérted a 200 képes maximumot.';return}const chosen=files.slice(0,room);for(const file of chosen)items.push({id:Math.random().toString(36).slice(2),file,url:URL.createObjectURL(file),name:'',ovr:'',pos:'',state:'Várakozik',error:false});if(files.length>room)$('status').textContent='Csak '+room+' további képet adtunk hozzá, mert a maximum 200.';else $('status').textContent='Képek hozzáadva. Indítsd el a kötegelt felismerést.';render();refresh()}
 $('files').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});$('code').addEventListener('input',refresh);
 $('clear').addEventListener('click',()=>{if(busy)return;items.forEach(x=>URL.revokeObjectURL(x.url));items=[];render();refresh();$('bar').style.width='0%';$('status').textContent='A lista törölve.'});
 const drop=$('drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('active')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('active')}));drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
