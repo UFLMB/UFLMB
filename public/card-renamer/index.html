@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090e16">
-<title>UFLMB Card Renamer 0.2.5</title>
+<title>UFLMB Card Renamer 0.2.6</title>
 <style>
 :root{color-scheme:dark;--bg:#090e16;--surface:#111a26;--surface2:#0c141f;--line:#263648;--muted:#91a2b5;--text:#f2f6fb;--lime:#b6f36b;--lime2:#d4ff9a;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1b2b35 0%,#090e16 58%);color:var(--text);font:15px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -19,7 +19,7 @@ label.field{display:block;font-size:11px;font-weight:800;color:#aab8c7;letter-sp
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand">UFLMB <span>TOOLS</span></div><div class="version">CARD RENAMER · 0.2.5</div></header>
+<header class="top"><div class="brand">UFLMB <span>TOOLS</span></div><div class="version">CARD RENAMER · 0.2.6</div></header>
 <section class="hero"><div class="eyebrow">BATCH PLAYER CARD UTILITY</div><h1>Card <span style="color:var(--lime)">Renamer.</span></h1><p class="intro">Akár 200 játékoskártya kötegelt felismerése és átnevezése. Egy közös saját kód, minden képhez külön név, OVR és pozíció.</p></section>
 <section class="panel">
 <div class="panel-head"><div class="step">01</div><div><h2>Képek kiválasztása</h2><div class="sub">Jelölj ki egyszerre akár 200 képet, vagy húzd be őket ide.</div></div></div>
@@ -36,7 +36,7 @@ label.field{display:block;font-size:11px;font-weight:800;color:#aab8c7;letter-sp
 <div class="toolbar"><div class="sub" id="ready">0 kép kész</div><button id="download" class="primary" disabled>ÖSSZES KÉP LETÖLTÉSE ZIP-BEN ↓</button></div>
 <p class="note">A fájlnév formátuma: saját_kód.játékosnév.OVR.pozíció.kiterjesztés. A névben a szóközök és pontok aláhúzássá alakulnak. Az eredeti képfájlok változatlanok maradnak.</p>
 </section>
-<footer class="footer"><span>UFLMB CARD RENAMER · 0.2.5</span><span>Windows és Android · Böngészőből használható</span></footer>
+<footer class="footer"><span>UFLMB CARD RENAMER · 0.2.6</span><span>Windows és Android · Böngészőből használható</span></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -49,24 +49,42 @@ function makeName(it){const c=slug($('code').value),n=slug(it.name),o=(it.ovr||'
 function refresh(){const c=slug($('code').value);$('count').textContent=items.length?items.length+' kép kiválasztva · közös kód: '+(c||'nincs megadva'):'Még nincs kiválasztott kép.';$('summary').textContent=items.length+' / 100 kép';$('process').disabled=!items.length||busy;$('clear').disabled=!items.length||busy;renderNames();updateReady()}
 function updateReady(){const valid=items.filter(x=>makeName(x)).length;$('ready').textContent=valid+' / '+items.length+' képnek van teljes fájlneve';$('download').disabled=!items.length||valid!==items.length||busy}
 function renderNames(){for(const it of items){const el=document.querySelector('[data-filename="'+it.id+'"]');if(el)el.textContent=makeName(it)||'Hiányzó adat vagy közös kód';}updateReady()}
-async function recognizeRegion(file,region,whitelist){
+async function recognizeRegion(file,region,whitelist,options={}){
  const bitmap=await createImageBitmap(file);
  try{
   const sx=Math.round(bitmap.width*region.x),sy=Math.round(bitmap.height*region.y),sw=Math.max(1,Math.round(bitmap.width*region.w)),sh=Math.max(1,Math.round(bitmap.height*region.h));
-  const canvas=document.createElement('canvas');canvas.width=sw*3;canvas.height=sh*3;
+  const scale=options.scale||3,canvas=document.createElement('canvas');canvas.width=sw*scale;canvas.height=sh*scale;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
-  await worker.setParameters({tessedit_pageseg_mode:Tesseract.PSM.SINGLE_LINE,tessedit_char_whitelist:whitelist,preserve_interword_spaces:'1'});
+  const params={tessedit_pageseg_mode:options.psm??Tesseract.PSM.SINGLE_LINE,tessedit_char_whitelist:whitelist,preserve_interword_spaces:'1'};
+  if(options.noDictionary){params.load_system_dawg='0';params.load_freq_dawg='0';}
+  await worker.setParameters(params);
   const result=await worker.recognize(canvas);
-  return (result.data.text||'').replace(/\s+/g,' ').trim();
+  return{text:(result.data.text||'').replace(/\s+/g,' ').trim(),confidence:Number(result.data.confidence)||0};
  }finally{bitmap.close?.()}
 }
 async function recognizeCard(file){
- const ovrText=await recognizeRegion(file,{x:.067,y:.095,w:.260,h:.155},'0123456789');
- const posText=await recognizeRegion(file,{x:.067,y:.287,w:.265,h:.096},'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
- const nameText=await recognizeRegion(file,{x:.130,y:.600,w:.745,h:.245},'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþ .-');
+ // OVR: a bevált, változatlan felismerési terület és beállítás.
+ const bitmap=await createImageBitmap(file);
+ let ovrText='';
+ try{
+  const sx=Math.round(bitmap.width*.067),sy=Math.round(bitmap.height*.095),sw=Math.max(1,Math.round(bitmap.width*.260)),sh=Math.max(1,Math.round(bitmap.height*.155));
+  const canvas=document.createElement('canvas');canvas.width=sw*3;canvas.height=sh*3;
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+  await worker.setParameters({tessedit_pageseg_mode:Tesseract.PSM.SINGLE_LINE,tessedit_char_whitelist:'0123456789',preserve_interword_spaces:'1'});
+  const result=await worker.recognize(canvas);ovrText=(result.data.text||'').trim();
+ }finally{bitmap.close?.()}
+ // A pozíció kivágása kissé tágabb, hogy a betűk széle ne vágódjon le.
+ const posResult=await recognizeRegion(file,{x:.050,y:.270,w:.310,h:.120},'ABCDEFGHIJKLMNOPQRSTUVWXYZ',{psm:Tesseract.PSM.SINGLE_WORD,scale:4,noDictionary:true});
+ const posCompact=posResult.text.toUpperCase().replace(/[^A-Z]/g,'');
+ const positions=['LWB','RWB','CDM','CAM','CF','ST','GK','CB','LB','RB','CM','LM','RM','LW','RW'];
+ const pos=positions.find(p=>posCompact===p)||'';
+ // A névterület külön, egysoros módban fut; szótár nélkül, hogy ne egészítsen ki fantáziaszavakat.
+ const nameResult=await recognizeRegion(file,{x:.125,y:.585,w:.755,h:.265},'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâäåæçèéêëìíîïðñòóôõöøùúûüýþ .-',{psm:Tesseract.PSM.SINGLE_LINE,scale:4,noDictionary:true});
+ let name=nameResult.text.replace(/[^A-Za-zÀ-ž .'-]/g,' ').replace(/\s+/g,' ').trim();
+ name=name.replace(/^[^A-Za-zÀ-ž]+|[^A-Za-zÀ-ž]+$/g,'');
+ // Alacsony bizonyosságnál inkább kérjen kézi javítást, ne találjon ki nevet.
+ if(nameResult.confidence<55)name='';
  const ovr=(ovrText.match(/\d{1,3}/)||[])[0]||'';
- const pos=(posText.toUpperCase().match(/\b(GK|CB|LB|RB|LWB|RWB|CDM|CM|CAM|LM|RM|LW|RW|CF|ST)\b/)||[])[0]||'';
- const name=nameText.replace(/^[^A-Za-zÀ-ž]+/,'').replace(/[^A-Za-zÀ-ž .'-]+/g,' ').replace(/\s+/g,' ').trim();
  return{name,ovr,pos};
 }
 function render(){const root=$('results');root.innerHTML='';for(const it of items){const card=document.createElement('article');card.className='item'+(it.error?' error':'');card.innerHTML='<img class="thumb" alt=""><div class="item-main"><div class="item-top"><div class="item-title"></div><div class="item-status"></div></div><div class="item-fields"><label>JÁTÉKOS NEVE<input type="text" data-field="name"></label><label>OVR<input type="text" inputmode="numeric" maxlength="3" data-field="ovr"></label><label>POZÍCIÓ<input type="text" maxlength="5" data-field="pos"></label></div><div class="filename"></div></div>';card.querySelector('img').src=it.url;card.querySelector('.item-title').textContent=it.file.name;card.querySelector('.item-status').textContent=it.state;card.querySelectorAll('input').forEach(inp=>{const key=inp.dataset.field;inp.value=it[key]||'';inp.addEventListener('input',()=>{it[key]=inp.value;card.querySelector('.filename').textContent=makeName(it)||'Hiányzó adat vagy közös kód';updateReady()})});card.querySelector('.filename').dataset.filename=it.id;card.querySelector('.filename').textContent=makeName(it)||'Hiányzó adat vagy közös kód';root.appendChild(card)}$('resultPanel').hidden=!items.length;updateReady()}
