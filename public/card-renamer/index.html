@@ -61,7 +61,7 @@ async function recognizeCard(file){
  await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789'});
  const ocrBlob=await cropCardRegion(file,.093,.109,.178,.164,6);
  const ovrResult=await w.recognize(ocrBlob);
- const ovr=(ovrResult.data.text||'').match(/[4-9]\\d/);
+ const ovr=(ovrResult.data.text||'').match(/[4-9]\d/);
 
  // Pozíció: szűkebb terület, hogy a zászló és a grafika ne zavarja az OCR-t.
  const posBlob=await cropCardRegion(file,.098,.289,.161,.102,6);
@@ -70,7 +70,7 @@ async function recognizeCard(file){
   await w.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'});
   const r=await w.recognize(posBlob);
   const normalized=(r.data.text||'').toUpperCase().replace(/[^A-Z]/g,' ');
-  const match=normalized.match(/\\b(GK|CB|LB|RB|LWB|RWB|CDM|CM|CAM|LM|RM|LW|RW|CF|ST)\\b/);
+  const match=normalized.match(/\b(GK|CB|LB|RB|LWB|RWB|CDM|CM|CAM|LM|RM|LW|RW|CF|ST)\b/);
   if(match)posReads.push(match[1]);
  }
  const pos=posReads.length>1&&posReads.every(x=>x===posReads[0])?posReads[0]:(posReads[0]||fallback.pos);
