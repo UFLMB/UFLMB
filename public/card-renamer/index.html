@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1017">
+<title>UFLMB Card Renamer 0.1.7</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--panel:#151e29;--line:#293747;--muted:#9eafbf;--accent:#a7f34b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3fa;font:15px Arial,sans-serif}
+.wrap{max-width:720px;margin:auto;padding:22px}.brand{font-size:12px;letter-spacing:3px;color:#9badbd}.brand b{color:var(--accent)}
+h1{font-size:26px;margin:9px 0}.muted{color:var(--muted);font-size:13px;line-height:1.55}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+button,.pick{background:var(--accent);color:#111a0a;border:0;border-radius:10px;padding:13px 16px;font-weight:700;cursor:pointer;display:inline-block}
+button:disabled{opacity:.45;cursor:not-allowed}input[type=text]{width:100%;padding:12px;border:1px solid #394b5e;border-radius:9px;background:#0d141d;color:#fff;font-size:16px;margin:6px 0 13px}
+label{display:block;color:#aebdcb;font-size:13px;margin-top:8px}.preview{max-width:100%;max-height:360px;display:block;margin:14px auto;border-radius:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.status{margin-top:12px;color:#b8d5a1;white-space:pre-wrap;line-height:1.5}.small{font-size:12px;color:#8092a3;line-height:1.5}
+a{color:var(--accent)}.tag{display:inline-block;border:1px solid #40533b;border-radius:99px;padding:4px 9px;color:var(--accent);font-size:11px;letter-spacing:1px}
+@media(max-width:520px){.wrap{padding:15px}.grid{grid-template-columns:1fr 1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand">UFLMB <b>TOOLS</b></div>
+<h1>Card Renamer <span style="color:var(--accent)">0.1.7</span></h1>
+<div class="muted">Játékoskártyák felismerése és fájlneveinek egységesítése. Telepítés nélkül használható Windowsról és Androidról.</div>
+<section class="panel">
+<span class="tag">ONLINE VERZIÓ</span>
+<label class="pick" for="file" style="margin-top:15px">JÁTÉKOSKÁRTYA KIVÁLASZTÁSA</label>
+<input id="file" type="file" accept="image/*" hidden>
+<img id="preview" class="preview" hidden alt="Kiválasztott kártya előnézete">
+<div id="ocrstatus" class="status">Válassz ki egy játékoskártyát.</div>
+</section>
+<section class="panel">
+<div class="grid">
+<div><label for="code">SAJÁT KÓD</label><input id="code" type="text" placeholder="ot" maxlength="20"></div>
+<div><label for="ovr">OVR</label><input id="ovr" type="text" inputmode="numeric" placeholder="89" maxlength="3"></div>
+<div><label for="name">JÁTÉKOS NEVE</label><input id="name" type="text" placeholder="Erling Haaland"></div>
+<div><label for="pos">POZÍCIÓ</label><input id="pos" type="text" placeholder="ST" maxlength="5"></div>
+</div>
+<button id="save" disabled>ÁTNEVEZETT KÉP MENTÉSE</button>
+<div id="filename" class="status"></div>
+<p class="small">A név kisbetűs lesz; az ékezetek eltűnnek, a szóközök és írásjelek aláhúzássá alakulnak. Példa: <b>ot.haaland.89.st.png</b>. Az eredeti képfájl tartalma nem módosul.</p>
+<p class="small">Az OCR internetkapcsolatot igényel, és tévedhet. Mentés előtt mindig ellenőrizd a felismert nevet, OVR-t és pozíciót. A képfeldolgozás a böngésződben történik; a kártyaképet nem töltjük fel saját szerverre.</p>
+</section>
+<p class="small" style="text-align:center;margin-top:18px">UFLMB Card Renamer · 0.1.7 · Önálló eszköz</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let file=null;
+function slug(s){return(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/æ/gi,'ae').replace(/œ/gi,'oe').replace(/ø/gi,'o').replace(/đ/gi,'d').replace(/ł/gi,'l').replace(/þ/gi,'th').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').toLowerCase()}
+function filename(){const c=slug($('code').value),n=slug($('name').value),o=($('ovr').value.match(/\d{1,3}/)||[''])[0],p=slug($('pos').value),ext=(file?.name.split('.').pop()||'png').toLowerCase();const v=[c,n,o,p].every(Boolean)?c+'.'+n+'.'+o+'.'+p+'.'+ext:'';$('filename').textContent=v?'Mentési név: '+v:'Töltsd ki mind a négy mezőt.';$('save').disabled=!v;return v}
+['code','name','ovr','pos'].forEach(id=>$(id).addEventListener('input',filename));
+function parseOCR(t){const lines=t.split(/\n+/).map(x=>x.trim()).filter(Boolean);const positions=['GK','CB','LB','RB','LWB','RWB','CDM','CM','CAM','LM','RM','LW','RW','CF','ST'];const pos=lines.map(x=>x.toUpperCase()).find(x=>positions.some(p=>new RegExp('^'+p+'(?:\\s|$)').test(x)));if(pos)$('pos').value=positions.find(p=>new RegExp('^'+p+'(?:\\s|$)').test(pos));const nums=[...t.matchAll(/\b([4-9]\d)\b/g)].map(x=>x[1]);if(nums.length)$('ovr').value=nums[0];const candidates=lines.filter(x=>/[A-Za-zÀ-ž]/.test(x)&&!/^([A-Z]{1,3}|\d{1,3})$/.test(x)&&x.length>2);if(candidates.length)$('name').value=candidates.sort((a,b)=>b.length-a.length)[0].replace(/[^A-Za-zÀ-ž .'-]/g,'').trim();filename()}
+$('file').addEventListener('change',async e=>{file=e.target.files[0];if(!file)return;$('preview').src=URL.createObjectURL(file);$('preview').hidden=false;$('ocrstatus').textContent='OCR betöltése és felismerés…';$('save').disabled=true;try{if(!window.Tesseract)throw Error('Az OCR könyvtár nem töltődött be. Ellenőrizd az internetkapcsolatot.');const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status)$('ocrstatus').textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});parseOCR(result.data.text);$('ocrstatus').textContent='Felismerés kész. Ellenőrizd a mezőket mentés előtt.'}catch(err){$('ocrstatus').textContent='OCR-hiba: '+err.message+'\nA mezőket kézzel is kitöltheted.';filename()}});
+$('save').addEventListener('click',()=>{const n=filename();if(!n||!file)return;const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)});
+</script>
+</body>
+</html>
